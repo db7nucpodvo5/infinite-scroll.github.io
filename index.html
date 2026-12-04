@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бесконечная лента — сколько времени она забирает</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: { ink:'#0E0E11', paper:'#FAFAF7', lime:'#C8F94A', violet:'#6C5CE7', coral:'#FF6F4E', teal:'#00C2A8', sky:'#3AA0FF' },
+      fontFamily: { sans:['Inter','system-ui','sans-serif'], display:['Unbounded','Inter','sans-serif'] }
+    }
+  }
+}
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { -webkit-font-smoothing: antialiased; }
+  .display { font-family: 'Unbounded', Inter, sans-serif; letter-spacing: -0.02em; }
+  .card { background:#fff; border:1px solid #ECECE6; border-radius:26px; }
+  .tag { font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; }
+  .num { font-variant-numeric: tabular-nums; }
+  /* телефон с бесконечной лентой */
+  .phone { width:126px; height:210px; border-radius:22px; background:#0E0E11; padding:7px; overflow:hidden; }
+  .screen { height:100%; border-radius:16px; background:#16161B; overflow:hidden; position:relative; }
+  .reel { position:absolute; inset:0; display:flex; flex-direction:column; gap:6px; padding:7px; animation: roll 9s linear infinite; }
+  .reel div { height:52px; border-radius:10px; flex:none; }
+  @keyframes roll { from { transform: translateY(0); } to { transform: translateY(-464px); } }
+  @media (prefers-reduced-motion: reduce) { .reel { animation: none; } }
+
+  /* ползунки */
+  input[type=range] { -webkit-appearance:none; appearance:none; height:34px; background:transparent; width:100%; }
+  input[type=range]::-webkit-slider-runnable-track { height:10px; border-radius:99px; }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance:none; width:32px; height:32px; border-radius:99px; background:#0E0E11;
+    border:5px solid #fff; box-shadow:0 2px 10px rgba(0,0,0,.25); margin-top:-11px; cursor:grab;
+  }
+  input[type=range]::-webkit-slider-thumb:active { cursor:grabbing; }
+  input[type=range]::-moz-range-track { height:10px; border-radius:99px; }
+  input[type=range]::-moz-range-thumb { width:24px; height:24px; border-radius:99px; background:#0E0E11; border:5px solid #fff; cursor:grab; }
+  .r1::-webkit-slider-runnable-track { background: linear-gradient(90deg,#C8F94A 0%,#A6E82B 100%); }
+  .r1::-moz-range-track { background:#C8F94A; }
+  .r2::-webkit-slider-runnable-track { background: linear-gradient(90deg,#6C5CE7 0%,#9B8CFF 100%); }
+  .r2::-moz-range-track { background:#6C5CE7; }
+</style>
+</head>
+<body class="bg-paper text-ink font-sans">
+
+<!-- ────────────── ШАПКА ────────────── -->
+<header class="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-6">
+  <div class="flex flex-wrap items-center gap-3 tag text-neutral-500">
+    <span class="px-3 py-1 rounded-full bg-ink text-white">Индивидуальный проект</span>
+    <span>Механизм бесконечной ленты</span>
+    <span class="hidden sm:inline">·</span>
+    <span class="hidden sm:inline">опрос 100 человек, 8–11 классы</span>
+  </div>
+  <h1 class="display text-[34px] sm:text-[58px] leading-[1.03] mt-6">
+    Бесконечная<br>
+    <span class="bg-lime px-2 rounded-lg box-decoration-clone">лента</span> забирает<br>
+    ваше время
+  </h1>
+  <p class="mt-6 max-w-xl text-[17px] leading-relaxed text-neutral-700">
+    Четыре блока о том, сколько времени уходит на скроллинг, почему так трудно
+    остановиться, сколько можно вернуть и как это сделать.
+  </p>
+  <div class="mt-7 flex flex-wrap gap-2 text-sm font-medium">
+    <a href="#b1" class="px-4 py-2 rounded-full bg-white border border-neutral-200 hover:border-ink transition">1. Сколько уходит</a>
+    <a href="#b2" class="px-4 py-2 rounded-full bg-white border border-neutral-200 hover:border-ink transition">2. Почему трудно</a>
+    <a href="#b3" class="px-4 py-2 rounded-full bg-white border border-neutral-200 hover:border-ink transition">3. Сколько сэкономить</a>
+    <a href="#b4" class="px-4 py-2 rounded-full bg-white border border-neutral-200 hover:border-ink transition">4. Что делать</a>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-5 sm:px-8 pb-4">
+
+<!-- ────────────── БЛОК 1 ────────────── -->
+<section id="b1" class="pt-14">
+  <div class="flex items-baseline gap-4">
+    <span class="display text-[13px] text-neutral-400">01</span>
+    <h2 class="display text-[26px] sm:text-[40px] leading-tight">Сколько времени уходит за сутки?</h2>
+  </div>
+  <p class="mt-3 ml-0 sm:ml-10 max-w-2xl text-neutral-600">
+    Данные нашего анкетирования: 100 человек из 8–11 классов указали, сколько времени
+    проводят в соцсетях и какая часть уходит именно на листание ленты.
+  </p>
+
+  <!-- главные цифры -->
+  <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="card p-6">
+      <div class="tag text-neutral-400">Соцсети в день</div>
+      <div class="display text-[34px] mt-3 num">3 ч 10 мин</div>
+      <p class="text-sm text-neutral-500 mt-2">средняя самооценка участников опроса</p>
+    </div>
+    <div class="card p-6 bg-ink text-white border-ink">
+      <div class="tag text-lime">Из них — лента</div>
+      <div class="display text-[34px] mt-3 num">1 ч 44 мин</div>
+      <p class="text-sm text-neutral-400 mt-2">бесконечное листание, каждый день</p>
+    </div>
+    <div class="card p-6">
+      <div class="tag text-neutral-400">За год</div>
+      <div class="display text-[34px] mt-3 num">26 суток</div>
+      <p class="text-sm text-neutral-500 mt-2">если сложить всё время скроллинга без перерыва</p>
+    </div>
+    <div class="card p-6">
+      <div class="tag text-neutral-400">Доля ленты</div>
+      <div class="display text-[34px] mt-3 num">55 %</div>
+      <p class="text-sm text-neutral-500 mt-2">больше половины времени в соцсетях</p>
+    </div>
+  </div>
+
+  <!-- инфографика: сутки -->
+  <div class="card p-6 sm:p-8 mt-4">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h3 class="font-semibold text-lg">Сутки — 24 часа. Из них <span class="num">1 ч 44 мин</span> уносит лента</h3>
+      <span class="text-sm text-neutral-500">≈ 7 % суток</span>
+    </div>
+
+    <div class="mt-5 flex gap-[3px] h-14" id="dayGrid" aria-hidden="true"></div>
+
+    <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-neutral-600">
+      <span class="flex items-center gap-2"><i class="w-3 h-3 rounded-sm inline-block" style="background:#C8F94A"></i> скроллинг</span>
+      <span class="flex items-center gap-2"><i class="w-3 h-3 rounded-sm inline-block" style="background:#E9E9E2"></i> всё остальное время</span>
+    </div>
+
+    <div class="mt-6 grid sm:grid-cols-3 gap-4 border-t border-neutral-100 pt-6">
+      <div>
+        <div class="display text-[26px] num">2 ч 23 мин</div>
+        <p class="text-sm text-neutral-500 mt-1">в среднем проводят в соцсетях в России (DataReportal, 2025)</p>
+      </div>
+      <div>
+        <div class="display text-[26px] num">32 %</div>
+        <p class="text-sm text-neutral-500 mt-1">наших респондентов листают 2 часа в день и больше</p>
+      </div>
+      <div>
+        <div class="display text-[26px] num">63 054 ч</div>
+        <p class="text-sm text-neutral-500 mt-1">столько скроллинга в год набирает вся наша выборка — 7 лет жизни</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ────────────── БЛОК 2 ────────────── -->
+<section id="b2" class="pt-20">
+  <div class="flex items-baseline gap-4">
+    <span class="display text-[13px] text-neutral-400">02</span>
+    <h2 class="display text-[26px] sm:text-[40px] leading-tight">Почему так сложно остановиться?</h2>
+  </div>
+  <p class="mt-3 ml-0 sm:ml-10 max-w-2xl text-neutral-600">
+    Лента не «затягивает» случайно. Она собрана из приёмов, каждый из которых
+    по отдельности безобиден, а вместе они убирают любую причину остановиться.
+  </p>
+
+  <div class="mt-8 grid lg:grid-cols-[1fr_auto] gap-4">
+    <!-- карточки механизмов -->
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="card p-6">
+        <div class="w-9 h-9 rounded-xl grid place-items-center text-lg" style="background:#F1F1EA">∞</div>
+        <h3 class="font-semibold mt-4">У ленты нет конца</h3>
+        <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Нет последней страницы — значит, нет и момента «всё, я дочитал, можно вставать».</p>
+      </div>
+      <div class="card p-6">
+        <div class="w-9 h-9 rounded-xl grid place-items-center" style="background:#C8F94A">🎲</div>
+        <h3 class="font-semibold mt-4">Награда приходит случайно</h3>
+        <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Девять постов проходные, десятый — смешной. Как в автомате: не знаешь, когда повезёт, поэтому тянешь ещё.</p>
+      </div>
+      <div class="card p-6">
+        <div class="w-9 h-9 rounded-xl grid place-items-center" style="background:#EDE9FF">⚡</div>
+        <h3 class="font-semibold mt-4">Волнует предвкушение</h3>
+        <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Дофамин отвечает не за удовольствие, а за ожидание: «а вдруг дальше интереснее» держит крепче самого контента.</p>
+      </div>
+      <div class="card p-6">
+        <div class="w-9 h-9 rounded-xl grid place-items-center" style="background:#FFEDE7">🎯</div>
+        <h3 class="font-semibold mt-4">Алгоритм подстраивается</h3>
+        <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Каждое действие уточняет подборку. Цель платформы — время просмотра, потому что оно приносит рекламу.</p>
+      </div>
+      <div class="card p-6">
+        <div class="w-9 h-9 rounded-xl grid place-items-center" style="background:#E6F4FF">⏳</div>
+        <h3 class="font-semibold mt-4">Время исчезает</h3>
+        <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">В быстрой смене кадров час ощущается как десять минут. Именно поэтому цифры на экране обычно удивляют.</p>
+      </div>
+      <div class="card p-6">
+        <div class="w-9 h-9 rounded-xl grid place-items-center" style="background:#F1F1EA">🌅</div>
+        <h3 class="font-semibold mt-4">Утро задаёт тон</h3>
+        <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">58 % наших респондентов начинают день с ленты. После «быстрого сахара» сложные дела кажутся скучными.</p>
+      </div>
+    </div>
+
+    <!-- телефон -->
+    <div class="card px-6 py-7 flex flex-col items-center justify-center gap-4 lg:w-[210px]">
+      <div class="phone">
+        <div class="screen">
+          <div class="reel" id="reel"></div>
+        </div>
+      </div>
+      <p class="text-xs text-neutral-500 text-center leading-snug">Листать можно<br>бесконечно</p>
+    </div>
+  </div>
+
+  <!-- данные опроса -->
+  <div class="card mt-4 p-6 sm:p-8 bg-ink text-white border-ink">
+    <div class="tag text-lime">Что показал наш опрос</div>
+    <div class="mt-6 grid sm:grid-cols-3 gap-8">
+      <div>
+        <div class="display text-[40px] num">40 %</div>
+        <p class="text-sm text-neutral-400 mt-2">открывают соцсеть «на минутку», а застревают на 30+ минут — часто или почти всегда</p>
+      </div>
+      <div>
+        <div class="display text-[40px] num">61 %</div>
+        <p class="text-sm text-neutral-400 mt-2">после получаса листания чувствуют усталость, тревогу или сожаление о времени</p>
+      </div>
+      <div>
+        <div class="display text-[40px] num">67 %</div>
+        <p class="text-sm text-neutral-400 mt-2">пытались сократить время, но у 32 % из них ничего не вышло</p>
+      </div>
+    </div>
+    <div class="mt-8 pt-6 border-t border-white/10 grid sm:grid-cols-3 gap-6 text-sm text-neutral-400">
+      <p><span class="text-white font-semibold">Кто листает больше — теряет контроль чаще.</span> У ответивших «почти всегда» — 3 ч 25 мин скроллинга в день, у ответивших «никогда» — 27 минут.</p>
+      <p><span class="text-white font-semibold">Попытки бросить совершают самые зависимые.</span> Те, у кого не получилось, листают 2 ч 19 мин — больше всех.</p>
+      <p><span class="text-white font-semibold">Сила воли не работает.</span> Проблема не в характере: проблема в интерфейсе, из которого убрали точки остановки.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────── БЛОК 3 ────────────── -->
+<section id="b3" class="pt-20">
+  <div class="flex items-baseline gap-4">
+    <span class="display text-[13px] text-neutral-400">03</span>
+    <h2 class="display text-[26px] sm:text-[40px] leading-tight">Сколько времени можно сэкономить?</h2>
+  </div>
+  <p class="mt-3 ml-0 sm:ml-10 max-w-2xl text-neutral-600">
+    Двигайте ползунки — калькулятор покажет, что даёт сокращение скроллинга
+    за день, неделю, месяц и год.
+  </p>
+
+  <div class="mt-8 grid lg:grid-cols-2 gap-4">
+    <!-- управление -->
+    <div class="card p-6 sm:p-8">
+      <div>
+        <div class="flex items-baseline justify-between gap-3">
+          <label for="s1" class="font-semibold">Сколько минут в день уходит на скроллинг?</label>
+          <span class="display text-[22px] num whitespace-nowrap" id="s1out">104 мин</span>
+        </div>
+        <input id="s1" class="r1 mt-3" type="range" min="0" max="300" step="5" value="104">
+        <div class="flex justify-between text-xs text-neutral-400 mt-1"><span>0</span><span>300 мин</span></div>
+      </div>
+
+      <div class="mt-7">
+        <div class="flex items-baseline justify-between gap-3">
+          <label for="s2" class="font-semibold">На сколько минут в день хочешь сократить?</label>
+          <span class="display text-[22px] num whitespace-nowrap" id="s2out">30 мин</span>
+        </div>
+        <input id="s2" class="r2 mt-3" type="range" min="0" max="104" step="5" value="30">
+        <div class="flex justify-between text-xs text-neutral-400 mt-1"><span>0</span><span id="s2max">104 мин</span></div>
+      </div>
+
+      <div class="mt-8 rounded-2xl p-5 bg-paper">
+        <div class="flex justify-between text-sm font-medium mb-2">
+          <span>останется <span class="num" id="restTxt">74 мин</span></span>
+          <span>сэкономите <span class="num" id="saveTxt">30 мин</span></span>
+        </div>
+        <div class="h-3 rounded-full overflow-hidden flex bg-neutral-200">
+          <div class="h-full" style="background:#9B8CFF; width:71%" id="barRest"></div>
+          <div class="h-full" style="background:#0E0E11; width:29%" id="barSave"></div>
+        </div>
+        <p class="text-xs text-neutral-500 mt-3">За год: <span class="num" id="yearTxt">—</span> вместо <span class="num" id="yearBefore">—</span></p>
+      </div>
+    </div>
+
+    <!-- результат -->
+    <div class="grid grid-cols-2 gap-4">
+      <div class="card p-6">
+        <div class="tag text-neutral-400">За день</div>
+        <div class="display text-[30px] mt-3 num" id="rDay">30 мин</div>
+      </div>
+      <div class="card p-6">
+        <div class="tag text-neutral-400">За неделю</div>
+        <div class="display text-[30px] mt-3 num" id="rWeek">3 ч 30 мин</div>
+      </div>
+      <div class="card p-6">
+        <div class="tag text-neutral-400">За месяц</div>
+        <div class="display text-[30px] mt-3 num" id="rMonth">15 ч</div>
+      </div>
+      <div class="card p-6 bg-lime border-lime">
+        <div class="tag text-ink/60">За год</div>
+        <div class="display text-[30px] mt-3 num" id="rYear">183 ч</div>
+        <div class="text-sm text-ink/70 mt-1 num" id="rYearDays">это 7,6 суток</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- эквиваленты -->
+  <div class="card mt-4 p-6 sm:p-8">
+    <h3 class="font-semibold text-lg">Сэкономленное за год — это…</h3>
+    <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-6" id="eqGrid">
+      <div><div class="display text-[32px] num" id="eqBook">26</div><p class="text-sm text-neutral-500 mt-1">книг по 7 часов чтения</p></div>
+      <div><div class="display text-[32px] num" id="eqFilm">91</div><p class="text-sm text-neutral-500 mt-1">фильмов по 2 часа</p></div>
+      <div><div class="display text-[32px] num" id="eqSport">182</div><p class="text-sm text-neutral-500 mt-1">тренировок по часу</p></div>
+      <div><div class="display text-[32px] num" id="eqSleep">7</div><p class="text-sm text-neutral-500 mt-1">ночей полноценного сна</p></div>
+    </div>
+    <p class="text-xs text-neutral-400 mt-6">Расчёт: экономия за день × 7 (неделя) × 30 (месяц) × 365 (год). Книга — 7 ч, фильм — 2 ч, тренировка — 1 ч, ночь сна — 8 ч.</p>
+  </div>
+</section>
+
+<!-- ────────────── БЛОК 4 ────────────── -->
+<section id="b4" class="pt-20">
+  <div class="flex items-baseline gap-4">
+    <span class="display text-[13px] text-neutral-400">04</span>
+    <h2 class="display text-[26px] sm:text-[40px] leading-tight">Как перестать бесконечно скроллить?</h2>
+  </div>
+  <p class="mt-3 ml-0 sm:ml-10 max-w-2xl text-neutral-600">
+    Восемь шагов, собранных из четырёх источников. Порядок — от «понять, сколько
+    уходит» к «закрепить новую привычку».
+  </p>
+
+  <div class="mt-8 grid sm:grid-cols-2 gap-4">
+    <div class="card p-6 flex gap-4"><span class="display text-[13px] text-neutral-300 pt-1">01</span><div>
+      <h3 class="font-semibold">Измерьте, а не угадывайте</h3>
+      <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Откройте «Экранное время» или «Цифровое благополучие» и посмотрите цифры за неделю. Пока нет точки отсчёта, меняться нечему.</p></div></div>
+    <div class="card p-6 flex gap-4"><span class="display text-[13px] text-neutral-300 pt-1">02</span><div>
+      <h3 class="font-semibold">Уберите поводы</h3>
+      <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Отключите уведомления о лайках, подписках и новых постах. Оставьте только сообщения от близких и важные чаты.</p></div></div>
+    <div class="card p-6 flex gap-4"><span class="display text-[13px] text-neutral-300 pt-1">03</span><div>
+      <h3 class="font-semibold">Проредите ленту</h3>
+      <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Отпишитесь от всего, что раздражает, вызывает тревогу или зависть. Оставьте 3–5 источников, которые действительно нужны.</p></div></div>
+    <div class="card p-6 flex gap-4"><span class="display text-[13px] text-neutral-300 pt-1">04</span><div>
+      <h3 class="font-semibold">Сделайте скроллинг неудобным</h3>
+      <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Уберите иконки с первого экрана, отключите автовоспроизведение. Одно лишнее движение снижает число «автоматических» заходов.</p></div></div>
+    <div class="card p-6 flex gap-4"><span class="display text-[13px] text-neutral-300 pt-1">05</span><div>
+      <h3 class="font-semibold">Верните точки остановки</h3>
+      <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Поставьте таймер или лимит времени в приложении и договоритесь с собой о числе заходов в день. Ленте нужен конец — создайте его сами.</p></div></div>
+    <div class="card p-6 flex gap-4"><span class="display text-[13px] text-neutral-300 pt-1">06</span><div>
+      <h3 class="font-semibold">Заберите утро</h3>
+      <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Оставьте телефон вне спальни и не открывайте ленту первые 30–60 минут после подъёма. Это самое заметное изменение по эффекту.</p></div></div>
+    <div class="card p-6 flex gap-4"><span class="display text-[13px] text-neutral-300 pt-1">07</span><div>
+      <h3 class="font-semibold">Замените, а не просто запретите</h3>
+      <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Найдите занятие для рук и головы: книга под рукой, разминка, прогулка, разговор. Тянет к телефону — сделайте три глубоких вдоха.</p></div></div>
+    <div class="card p-6 flex gap-4"><span class="display text-[13px] text-neutral-300 pt-1">08</span><div>
+      <h3 class="font-semibold">Разгружайтесь регулярно</h3>
+      <p class="text-sm text-neutral-600 mt-1.5 leading-relaxed">Один день в неделю или несколько часов без соцсетей. Хорошо работает поездка без интернета — после неё лента не кажется необходимой.</p></div></div>
+  </div>
+
+  <div class="card mt-4 p-6 sm:p-8" style="background:#EDE9FF; border-color:#DCD4FF">
+    <h3 class="font-semibold text-lg">И последнее: не ругайте себя</h3>
+    <p class="mt-3 max-w-3xl text-neutral-700 leading-relaxed">
+      Сорвались и снова листали полтора часа — это не слабость характера.
+      Вы имеете дело с интерфейсом, который специально спроектирован так, чтобы
+      вы не останавливались. Начинайте не «с понедельника», а со следующего дня,
+      и с одного шага, а не с восьми сразу.
+    </p>
+  </div>
+</section>
+
+<footer class="pt-20 pb-14">
+  <div class="border-t border-neutral-200 pt-8 grid sm:grid-cols-2 gap-8 text-sm text-neutral-500">
+    <div>
+      <div class="tag text-neutral-400 mb-3">Источники шагов</div>
+      <ol class="space-y-1.5">
+        <li>1. «Ловушка бесконечной ленты» — radiotochki.net</li>
+        <li>2. «Как перестать бесконечно скроллить» — b17.ru</li>
+        <li>3. «8 шагов к свободе от соцсетей» — kaspersky.ru</li>
+        <li>4. «Как я вытащил себя из бесконечной ленты» — habr / vk.com</li>
+      </ol>
+    </div>
+    <div>
+      <div class="tag text-neutral-400 mb-3">Данные</div>
+      <p>Результаты анкетирования: 100 человек, 8–11 классы, входной опрос (2026).
+      Национальные показатели — Digital 2025, DataReportal.</p>
+      <p class="mt-3">Сайт создан как проектный продукт индивидуального проекта
+      «Механизм бесконечной ленты как фактор цифровой зависимости».</p>
+    </div>
+  </div>
+</footer>
+</main>
+
+<script>
+/* ── блок 1: сетка суток (144 клетки по 10 минут) ── */
+(function () {
+  const wrap = document.getElementById('dayGrid');
+  if (!wrap) return;
+  wrap.style.display = 'grid';
+  wrap.style.gridTemplateColumns = 'repeat(24, minmax(0,1fr))';
+  wrap.style.gridTemplateRows = 'repeat(6, minmax(0,1fr))';
+  const filled = 10; // 104 минуты ≈ 10 клеток по 10 минут
+  for (let i = 0; i < 144; i++) {
+    const c = document.createElement('div');
+    c.style.borderRadius = '3px';
+    c.style.background = i < filled ? '#0E0E11' : '#E9E9E2';
+    c.style.minHeight = '6px';
+    wrap.appendChild(c);
+  }
+})();
+
+/* ── блок 2: анимация ленты ── */
+(function () {
+  const reel = document.getElementById('reel');
+  if (!reel) return;
+  const colors = ['#2A2A31','#C8F94A','#3A3A44','#6C5CE7','#FF6F4E','#2A2A31','#00C2A8','#3A3A44'];
+  const list = colors.concat(colors); // дублируем для бесшовности
+  list.forEach(function (col) {
+    const d = document.createElement('div');
+    d.style.background = col;
+    d.style.opacity = col === '#2A2A31' || col === '#3A3A44' ? '1' : '.85';
+    reel.appendChild(d);
+  });
+})();
+
+/* ── блок 3: калькулятор ── */
+(function () {
+  const s1 = document.getElementById('s1');
+  const s2 = document.getElementById('s2');
+  if (!s1 || !s2) return;
+
+  const $ = function (id) { return document.getElementById(id); };
+
+  function fmt(mins) {
+    mins = Math.round(mins);
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h === 0) return m + ' мин';
+    if (m === 0) return h + ' ч';
+    return h + ' ч ' + m + ' мин';
+  }
+  function hours(mins) { return Math.round(mins / 60) + ' ч'; }
+
+  function update() {
+    let scroll = +s1.value;
+    let cut = +s2.value;
+
+    // второй ползунок не может быть больше первого
+    s2.max = scroll;
+    if (cut > scroll) { cut = scroll; s2.value = cut; }
+
+    const rest = scroll - cut;
+    const week = cut * 7, month = cut * 30, year = cut * 365;
+
+    $('s1out').textContent = scroll + ' мин';
+    $('s2out').textContent = cut + ' мин';
+    $('s2max').textContent = scroll + ' мин';
+
+    $('rDay').textContent = fmt(cut);
+    $('rWeek').textContent = fmt(week);
+    $('rMonth').textContent = hours(month);
+    $('rYear').textContent = hours(year);
+    $('rYearDays').textContent = 'это ' + (year / 60 / 24).toFixed(1).replace('.', ',') + ' суток';
+
+    $('restTxt').textContent = fmt(rest);
+    $('saveTxt').textContent = fmt(cut);
+
+    const total = scroll > 0 ? scroll : 1;
+    $('barRest').style.width = (rest / total * 100) + '%';
+    $('barSave').style.width = (cut / total * 100) + '%';
+
+    $('yearTxt').textContent = hours(year);
+    $('yearBefore').textContent = hours(scroll * 365);
+
+    $('eqBook').textContent = Math.floor(year / 60 / 7);
+    $('eqFilm').textContent = Math.floor(year / 60 / 2);
+    $('eqSport').textContent = Math.floor(year / 60);
+    $('eqSleep').textContent = Math.floor(year / 60 / 8);
+  }
+
+  s1.addEventListener('input', update);
+  s2.addEventListener('input', update);
+  update();
+})();
+</script>
+</body>
+</html>
